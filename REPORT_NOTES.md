@@ -436,6 +436,46 @@ sets; 78-92 human texts kept after the LaTeX filter). App model v2_logreg, thres
   demo), website Vercel (root directory frontend, VITE_API_URL=https://checkmerl.onrender.com).
   Repo github.com/BN2323/CheckMerl (private). Project folder renamed to CheckMerl.
 
+## 6b5. Experiment 3: more AI models + humanizer-style attacks (v3) - NOT adopted
+- [agreed] Goal: fix the measured weaknesses (other AI models, paraphrasing) with more varied data.
+  Same models, features and tuning as v1/v2; only the data changes (fair comparison).
+- [agreed] Safety: git tag v2-final + branch experiment-3; v1/v2 files untouched; app stays v2 unless v3 wins.
+- Data (src/get_raid_v3.py): RAID abstracts. Training models ChatGPT, GPT-4, Llama-2-chat, Cohere-chat,
+  each original + paraphrase + synonym (400 per cell); ALL 1,766 human abstracts with the same three
+  versions (so "was paraphrased" is not an AI signal). Held-out model: Mistral-chat (test titles only).
+  Split by title 70/15/15: raid3_train 6,521 texts (1,142 titles), val 965, test 1,498 (245 titles each);
+  no title in two splits (asserted).
+- [agreed: option B] Older RAID test sets (unseen, unseen2, robustness) used ~900 of the 1,766 titles.
+  Reserving them would halve the new data, so for v3 they were retired as test sets; v2 vs v3 compared on
+  raid3_test instead (titles neither model trained on). v2's earlier results remain valid as history.
+- [finding] First split attempt failed our leakage assert: Mistral texts of TRAIN titles had been moved to
+  test (topic leak). Fixed: Mistral kept only for test titles.
+- [agreed] Decision rule written in src/train_v3.py BEFORE results: v3 replaces v2 only if on VALIDATION
+  it (1) has higher combined accuracy, (2) flags no more humans, (3) loses <=0.5 points on the old
+  abstracts and essays validation sets.
+- Training: 15,572 texts (v2: 9,051), 52.3% AI. v3_logreg C=100, (1,2)-grams, CV F1 0.970.
+
+| Measure | v2_logreg | v3_logreg |
+|---|---|---|
+| VAL combined accuracy | 95.7% | 96.9% |
+| VAL humans flagged | 1.4% | 2.2% (fails rule 2) |
+| VAL abstracts / essays accuracy | 98.0% / 99.0% | 97.7% / 97.0% (essays fails rule 3) |
+| VAL RAID accuracy | 90.7% | 95.4% |
+| TEST abstracts / essays accuracy | 97.9% / 98.7% | 98.4% / 99.0% |
+| TEST RAID AI caught: original / paraphrase / synonym (seen models) | 90.1 / 60.6 / 79.4% | 94.7 / 86.5 / 93.8% |
+| TEST Mistral (never seen): original / paraphrase / synonym | 90.2 / 51.1 / 80.5% | 100 / 75.6 / 92.7% |
+| TEST RAID humans flagged: original / paraphrase / synonym | 3.1 / 2.5 / 2.1% | 4.2 / 3.7 / 3.1% |
+| TEST Claude essays caught | 25.3% | 16.7% |
+- DECISION (by the pre-set rule): keep v2_logreg in the app.
+- [finding] Varied training data strongly improves robustness: paraphrased AI +26 points, synonym +14,
+  unseen Mistral paraphrased +25. Cost: ~1 point more humans wrongly flagged, essays val -2 points,
+  Claude -9 points. A precision/recall trade-off; for a teacher tool a false accusation is the worse error.
+- [agreed] Not switching because test numbers look good = not choosing a model on test data.
+- [future] Get both: more human data (esp. essays and paraphrased human writing), a "sensitive mode"
+  using v3 for teachers who prefer recall, newer models (GPT-4o, Claude 3+) in training.
+- Files: src/get_raid_v3.py, src/train_v3.py, data/processed/raid3_*.csv, models/v3_*.joblib,
+  reports/v3_results.csv, reports/v3_thresholds.json, reports/log_train_v3.txt.
+
 ## 6c. Mapping to course lectures (from the exam folder; useful as a table in the report)
 - Data Preprocessing: missing values, outliers (IQR), duplicates, scaling -> section 3.
   "Low variation" filtering -> min_df=3 removes words in fewer than 3 texts (same idea).
