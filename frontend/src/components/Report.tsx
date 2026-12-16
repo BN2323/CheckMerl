@@ -33,7 +33,7 @@ function Verdict({ a }: { a: Analysis }) {
       </div>
       <div className="md:col-span-2">
         {a.warnings.map((w) => (
-          <p key={w} className="mb-2 rounded-sm bg-marker/50 px-3 py-2 text-sm">{w}</p>
+          <p key={w} className="mb-2 rounded-sm bg-marker/60 px-3 py-2 text-sm text-[var(--on-marker)]">{w}</p>
         ))}
         <p className="text-sm text-muted">
           <strong className="font-semibold text-ink">An estimate, not proof.</strong> Use the marks to decide what to look at more closely, never as the only evidence.
@@ -69,7 +69,7 @@ function Minibar({ segs }: { segs: Segment[] }) {
       {segs.map((s, i) => (
         <a key={i} href={`#seg-${i}`} title={`Section ${i + 1}: ${pct(s.prob_ai)}% AI`}
           className="block min-h-2 w-full rounded-[2px] ring-ink/40 hover:ring-2"
-          style={{ flexGrow: s.words / total, background: s.prob_ai >= 0.3 ? `rgb(242 229 48 / ${Math.max(markerAlpha(s.prob_ai), .3)})` : '#cdd1d6' }} />
+          style={{ flexGrow: s.words / total, background: s.prob_ai >= 0.3 ? `rgb(242 229 48 / ${Math.max(markerAlpha(s.prob_ai), .3)})`  : 'var(--bar-idle)' }} />
       ))}
     </nav>
   )
@@ -80,14 +80,14 @@ export default function Report({ a, onEdit, onNew }: { a: Analysis; onEdit: () =
     <div>
       <Verdict a={a} />
       <div className="mt-8 flex gap-6">
-        <article className="min-w-0 flex-1 rounded-sm bg-paper px-5 py-8 shadow-[0_1px_0_#c9cdd2,0_18px_40px_-24px_rgb(20_19_15/.35)] sm:px-10 sm:py-12">
+        <article className="min-w-0 flex-1 rounded-sm bg-paper px-5 py-8 shadow-[0_1px_0_var(--sheet-edge),0_18px_40px_-24px_rgb(0_0_0/.35)] sm:px-10 sm:py-12">
           {a.segments.map((s, i) => (
             <section key={i} id={`seg-${i}`}
               className="rise grid gap-x-8 gap-y-2 border-b border-rule py-5 first:pt-0 last:border-0 last:pb-0 md:grid-cols-[minmax(0,1fr)_11rem]"
               style={{ '--delay': `${150 + i * 90}ms` } as React.CSSProperties}>
               <p className="font-serif text-[1.13rem] leading-[1.8]">
                 <span className={markerAlpha(s.prob_ai) > 0 ? 'marker' : ''}
-                  style={{ '--hl': `rgb(242 229 48 / ${markerAlpha(s.prob_ai)})`, '--delay': `${450 + i * 320}ms`,
+                  style={{ '--hl': `rgb(242 229 48 / ${markerAlpha(s.prob_ai)})`, color: markerAlpha(s.prob_ai) >= 0.45 ? 'var(--on-marker)' : undefined, '--delay': `${450 + i * 320}ms`,
                            '--dur': `${Math.min(500 + s.words * 4, 1600)}ms` } as React.CSSProperties}>
                   {s.text}
                 </span>

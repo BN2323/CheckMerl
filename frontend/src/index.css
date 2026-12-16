@@ -14,6 +14,20 @@
   --color-alert: #b42318;
 }
 
+/* Dark mode: same colour names, night values. The highlighter stays yellow with dark text. */
+html.dark {
+  --color-desk: #111316;
+  --color-paper: #1b1e22;
+  --color-ink: #eceef0;
+  --color-muted: #9aa1a9;
+  --color-rule: #2d3238;
+  --color-human: #5cc98f;
+  --color-alert: #ff6b5e;
+  color-scheme: dark;
+}
+:root { --on-marker: #14130f; --sheet-edge: #c9cdd2; --bar-idle: #cdd1d6; }
+html.dark { --sheet-edge: #000; --bar-idle: #3a4047; }
+
 html { scroll-behavior: smooth; scroll-padding-top: 88px; }
 body { background: var(--color-desk); color: var(--color-ink); font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
 ::selection { background: var(--color-marker); color: var(--color-ink); }
@@ -21,13 +35,13 @@ body { background: var(--color-desk); color: var(--color-ink); font-family: var(
 
 /* Highlighter sweep: the background grows from 0% to 100% width, paragraph after paragraph. */
 .marker {
-  background-image: linear-gradient(100deg, transparent 0.3em, var(--hl) 0.5em, var(--hl) calc(100% - 0.4em), transparent);
+  background-image: linear-gradient(100deg, transparent 0, var(--hl) 0.18em, var(--hl) calc(100% - 0.18em), transparent);
   background-repeat: no-repeat;
   background-size: 0% 82%;
   background-position: 0 62%;
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
-  padding: 0 0.12em;
+  padding: 0 0.22em;
   animation: sweep var(--dur, 900ms) cubic-bezier(.6, .05, .3, 1) forwards;
   animation-delay: var(--delay, 0ms);
 }
@@ -44,9 +58,20 @@ body { background: var(--color-desk); color: var(--color-ink); font-family: var(
 
 .count { font-variant-numeric: tabular-nums; }
 
+/* Background: three soft highlighter strokes drifting very slowly behind the page. */
+.drift { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.drift i { position: absolute; display: block; height: 7rem; border-radius: 999px; background: var(--color-marker);
+  filter: blur(46px); opacity: .22; animation: drift 38s ease-in-out infinite alternate; }
+.drift i:nth-child(1) { width: 34rem; top: 8%; left: -8%; transform: rotate(-8deg); }
+.drift i:nth-child(2) { width: 26rem; top: 52%; right: -6%; transform: rotate(6deg); animation-duration: 46s; animation-delay: -12s; opacity: .16; }
+.drift i:nth-child(3) { width: 20rem; bottom: -4%; left: 30%; transform: rotate(-3deg); animation-duration: 54s; animation-delay: -25s; opacity: .12; }
+html.dark .drift i { opacity: .07; }
+@keyframes drift { to { translate: 9vw 5vh; rotate: 7deg; } }
+
 @media (prefers-reduced-motion: reduce) {
   .marker { animation: none; background-size: 100% 82%; }
   .rise { animation: none; opacity: 1; transform: none; }
   .scan { animation: none; display: none; }
+  .drift i { animation: none; }
   html { scroll-behavior: auto; }
 }

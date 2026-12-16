@@ -34,7 +34,7 @@ export default function Composer({ text, setText, busy, onAnalyze, onFile }: Pro
       onDrop={drop}
       className="relative"
     >
-      <div className="relative overflow-hidden rounded-sm bg-paper shadow-[0_1px_0_#c9cdd2,0_18px_40px_-24px_rgb(20_19_15/.35)]">
+      <div className="relative overflow-hidden rounded-sm bg-paper shadow-[0_1px_0_var(--sheet-edge),0_18px_40px_-24px_rgb(0_0_0/.35)]">
         <label htmlFor="draft" className="sr-only">Text to check</label>
         <textarea
           id="draft"
@@ -65,7 +65,7 @@ export default function Composer({ text, setText, busy, onAnalyze, onFile }: Pro
         </div>
         {dragging && (
           <div className="pointer-events-none absolute inset-2 grid place-items-center rounded-sm border-2 border-dashed border-ink bg-marker/40">
-            <p className="font-hand text-4xl">Drop it here: .docx, .pdf or .txt</p>
+            <p className="font-hand text-4xl text-[var(--on-marker)]">Drop it here: .docx, .pdf or .txt</p>
           </div>
         )}
       </div>
@@ -75,7 +75,7 @@ export default function Composer({ text, setText, busy, onAnalyze, onFile }: Pro
         {samples.map((s) => (
           <button key={s.id} type="button" disabled={busy} title={s.note}
             onClick={() => { setText(s.text); onAnalyze(s.text) }}
-            className="h-11 rounded-full bg-paper px-4 text-sm font-medium shadow-[0_1px_0_#c9cdd2] hover:bg-marker disabled:opacity-40">
+            className="h-11 rounded-full bg-paper px-4 text-sm font-medium shadow-[0_1px_0_var(--sheet-edge)] hover:bg-marker hover:text-[var(--on-marker)] disabled:opacity-40">
             {s.label}
           </button>
         ))}
