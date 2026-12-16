@@ -102,3 +102,14 @@ def test_unsupported_and_broken_files():
 def test_model_info():
     body = client.get("/api/model-info").json()
     assert body["model"] == "v2_logreg" and len(body["results"]) == 4 and body["limitations"]
+
+
+def test_homoglyph_attack_is_undone_and_warned():
+    """Swapping English letters for identical Cyrillic ones must not fool the detector."""
+    ai = AI
+    swapped = ai.translate(str.maketrans({"a": "\u0430", "e": "\u0435", "o": "\u043e", "i": "\u0456"}))
+    clean_result = client.post("/api/analyze", json={"text": ai}).json()
+    attacked = client.post("/api/analyze", json={"text": swapped}).json()
+    assert attacked["prob_ai"] == clean_result["prob_ai"]
+    assert any("other alphabets" in w for w in attacked["warnings"])
+    assert not any("other alphabets" in w for w in clean_result["warnings"])

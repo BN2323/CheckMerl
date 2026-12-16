@@ -41,11 +41,36 @@ PUNCT = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"
                        "\u2013": "-", "\u2014": "-", "\u2026": "..."})
 
 
+# Cyrillic and Greek letters that look identical to English ones. "Homoglyph" attacks (and some
+# humanizer tools) swap them in to fool detectors; without this map the ASCII step below would
+# delete them and destroy the words ("Аrtіfісіаl" -> "rtfl"). Found with RAID (src/robustness.py).
+HOMOGLYPHS = str.maketrans({
+    # Cyrillic
+    "\u0430": "a", "\u0435": "e", "\u0456": "i", "\u043e": "o", "\u0441": "c", "\u0440": "p",
+    "\u0443": "y", "\u0445": "x", "\u0455": "s", "\u0458": "j", "\u0501": "d", "\u04bb": "h",
+    "\u0410": "A", "\u0412": "B", "\u0415": "E", "\u041a": "K", "\u041c": "M", "\u041d": "H",
+    "\u041e": "O", "\u0420": "P", "\u0421": "C", "\u0422": "T", "\u0425": "X", "\u0406": "I",
+    "\u0408": "J", "\u0405": "S", "\u0423": "Y",
+    # Greek
+    "\u0391": "A", "\u0392": "B", "\u0395": "E", "\u0396": "Z", "\u0397": "H", "\u0399": "I",
+    "\u039a": "K", "\u039c": "M", "\u039d": "N", "\u039f": "O", "\u03a1": "P", "\u03a4": "T",
+    "\u03a5": "Y", "\u03a7": "X", "\u03bf": "o", "\u03b9": "i", "\u03bd": "v",
+})
+
+
+def count_homoglyphs(text):
+    return sum(ch in HOMOGLYPH_CHARS for ch in str(text))
+
+
+HOMOGLYPH_CHARS = {chr(k) for k in HOMOGLYPHS}
+
+
 def clean(text):
     """Remove file-format differences, keep writing style (case, punctuation).
     In the raw data only AI texts have non-ASCII characters and only RAID has
-    hard line breaks, so leaving those in would let a model cheat."""
-    text = unicodedata.normalize("NFKD", str(text).translate(PUNCT))
+    hard line breaks, so leaving those in would let a model cheat.
+    Look-alike Cyrillic/Greek letters are first mapped back to English."""
+    text = unicodedata.normalize("NFKD", str(text).translate(PUNCT).translate(HOMOGLYPHS))
     text = text.encode("ascii", "ignore").decode()
     return re.sub(r"\s+", " ", text).strip()
 

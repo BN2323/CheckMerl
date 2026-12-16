@@ -15,11 +15,12 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))  # the saved pipeline needs src.features to load
-from src.get_data import clean  # noqa: E402
+from src.get_data import clean, count_homoglyphs  # noqa: E402
 
 CHUNK_MIN_WORDS = 120   # tuned on validation essays (src/eval_segments.py --tune): no all-human doc flagged
 CHUNK_MAX_WORDS = 300
-MIN_TOTAL_WORDS = 50    # same minimum as the training data
+MIN_TOTAL_WORDS = 50
+HOMOGLYPH_WARN = 5  # a few Greek letters can be maths; many look-alikes means a trick    # same minimum as the training data
 MAX_CHARS = 60_000      # about 10,000 words
 SHARE_THRESHOLD = 0.5   # a chunk counts towards the AI share at or above this probability
 BANDS = [(0.7, "likely_ai"), (0.3, "uncertain"), (0.0, "likely_human")]
@@ -112,6 +113,10 @@ def analyze(raw):
         warnings.append(f"Only {n_words} words. Results under {MIN_TOTAL_WORDS} words are unreliable.")
     elif n_words < 150:
         warnings.append("Short text: results are less reliable under 150 words.")
+    lookalikes = count_homoglyphs(raw)
+    if lookalikes >= HOMOGLYPH_WARN:
+        warnings.append(f"Contains {lookalikes} letters from other alphabets that look like English letters, "
+                        "a known trick to fool AI detectors. They were read as English letters.")
 
     chunks = split_chunks(raw) or [text]
     probs = model.predict_proba([text] + chunks)[:, 1]

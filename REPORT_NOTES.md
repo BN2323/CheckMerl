@@ -382,6 +382,60 @@ Status tags: [agreed] = discussed and confirmed; [finding] = measured; [to check
   no version warnings, runs as a non-admin user. CORS: frontend origin allowed, other origins
   rejected (HTTP 400). Separate frontend build calling the separate backend worked in Chrome.
 
+## 6b4. Robustness to humanizers and live-deployment tests (16 Dec)
+### User's comparison with ZeroGPT (one essay, likely a newer ChatGPT; anecdote, not a measurement)
+| Version of the essay | CheckMerl | ZeroGPT |
+|---|---|---|
+| Original AI essay ("The Impact of Artificial Intelligence on Modern Society", 440 words) | 65% | 100% |
+| After StealthWriter humanizer, once | 30% | 100% |
+| After StealthWriter, twice | 0% | 100% |
+- [finding] Per paragraph (src: detector on the essay): title 98.5%, intro 3.5% (missed), benefits 94.3%,
+  education 40.2% (unsure), jobs 86.8%, privacy 92.8%, conclusion 76.6%. Short paragraphs are merged
+  into >=120-word sections, so the missed intro pulled section 1 below 0.5: 286/440 words flagged = 65%.
+  Margin reasons included "rich vocabulary" towards human: newer models write less like 2023 ChatGPT.
+- [agreed] Not tuned to make this one essay score 100% (that would be overfitting to one example).
+- [caution] ZeroGPT's constant 100% is not proof it is better: it is known for false positives
+  (e.g. flagging the US Constitution). Fair check: give it our real pre-ChatGPT human sample.
+- [finding] Why we fall: TF-IDF relies on word choice; humanizers rewrite words and sentences, which is
+  exactly an adversarial attack on a word-based model.
+
+### Measured robustness (src/robustness.py -> reports/robustness_attacks.csv)
+RAID attacked abstracts, 100 ChatGPT + 100 GPT-4 + 100 human per attack (same cleaning as all test
+sets; 78-92 human texts kept after the LaTeX filter). App model v2_logreg, threshold 0.5.
+| Attack (what it does) | ChatGPT caught | GPT-4 caught | Humans flagged |
+|---|---|---|---|
+| none (original) | 100% | 99% | 2.6% |
+| paraphrase (rewritten by another model, like a humanizer) | **68%** | **71%** | 3.3% |
+| synonym (swap words for synonyms) | 91% | 92% | 2.6% |
+| homoglyph (Cyrillic/Greek look-alike letters), BEFORE fix | **0%** | **0%** | 0% |
+| homoglyph AFTER fix | 100% | 99% | 2.6% |
+| whitespace, zero-width spaces, inserted paragraphs | 100% | 99% | 2.6% |
+| upper/lower case, article deletion, alternative spelling, numbers | 100% | 97-100% | 2.5-2.6% |
+- [finding] Paraphrasing is the real weakness (-32 points); synonym swaps cost ~9 points. This matches the
+  StealthWriter experience. Strict threshold: paraphrased ChatGPT caught 63%.
+- [finding] Our cleaning already neutralises whitespace, zero-width and paragraph tricks (cleaned text is
+  identical to the original).
+- [finding + fix] Homoglyph attack defeated the detector completely (0%): our ASCII cleaning (added to stop
+  the non-ASCII shortcut, D-section) DELETED the look-alike letters, turning "Artificial" into "rtfl".
+  A defence we added created a vulnerability. Fix in src/get_data.py: map 41 Cyrillic/Greek look-alikes
+  back to English before the ASCII step (HOMOGLYPHS). Result 0% -> 100%; changed 0 of 15,087
+  processed texts, so no retraining needed. The detector also warns the teacher when >=5 look-alike
+  letters are found ("a known trick to fool AI detectors"). Test added (21 backend tests pass).
+- [note] RAID has no "misspelling" attack for abstracts; RAID's ChatGPT/GPT-4 are 2023-24 versions.
+- [future] Experiment 3: retrain with other AI models + paraphrased texts, test on held-out attacks.
+
+### Live deployment checks
+- [finding] src/live_check.py -> reports/live_check.csv: 80 test-split texts (20 per human/AI x
+  abstract/essay) sent to https://checkmerl.onrender.com: max |live - local| P(AI) = 0.000000, AI share
+  identical for 100%, accuracy 97.5% on these 80, response median 0.16 s (90th pct 0.28 s, max 0.45 s),
+  warm server.
+- [finding] Browser test of https://check-merl.vercel.app (Chrome, 1366px desktop and 390px phone): page
+  load ~1.1-1.2 s; Human essay 0%, ChatGPT essay 100%, Mixed report 25% (same as local); .docx upload
+  65%; About page loads live results; dark mode works; no console errors; no sideways scrolling.
+- [agreed] Hosting: backend Render (Docker, free, sleeps after 15 min idle: open the site early before a
+  demo), website Vercel (root directory frontend, VITE_API_URL=https://checkmerl.onrender.com).
+  Repo github.com/BN2323/CheckMerl (private). Project folder renamed to CheckMerl.
+
 ## 6c. Mapping to course lectures (from the exam folder; useful as a table in the report)
 - Data Preprocessing: missing values, outliers (IQR), duplicates, scaling -> section 3.
   "Low variation" filtering -> min_df=3 removes words in fewer than 3 texts (same idea).
