@@ -1,0 +1,11 @@
+model,threshold,accuracy,humans_flagged,caught_gpt,caught_claude
+logreg,0.5,0.638,0.13,0.887,0.16
+logreg,strict,0.607,0.107,0.82,0.11
+logreg_words_only,0.5,0.527,0.007,0.56,0.03
+logreg_words_only,strict,0.479,0.0,0.423,0.017
+naive_bayes,0.5,0.659,0.037,0.853,0.16
+naive_bayes,strict,0.545,0.003,0.597,0.043
+random_forest,0.5,0.615,0.037,0.763,0.12
+random_forest,strict,0.496,0.017,0.44,0.067
+mlp,0.5,0.556,0.003,0.643,0.03
+mlp,strict,0.524,0.0,0.553,0.02

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI text detection plan</title>
+<meta name="claude:search" content="Four-day team project plan for a machine learning course project that detects AI-generated academic text. Shows scope, each member's role, daily tasks with handoffs, baseline results and risks. Also: sprint plan, work split, timeline.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Source+Serif+4:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#eef3f5);--red:light-dark(#c80d06,#ff6a61);--slate:light-dark(#2e6f8e,#7dbbd8);--pale:light-dark(#e3ecf0,#1b2a32);--line:light-dark(#b9c8cf,#3a4d57)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+section,header{padding:32px max(16px,calc((100vw - 1160px)/2))}
+header{border-top:10px solid var(--red)}.pale{background:var(--pale)}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;line-height:1.1;margin:0 0 12px}
+h1{font-size:clamp(32px,5vw,50px);max-width:20ch}h2{font-size:30px}h3{font-size:21px}
+p{max-width:68ch;margin:0 0 14px}ul{padding-left:20px;margin:0}li{margin-bottom:7px}
+.grid{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr))}
+.grid>div{border-top:2px solid var(--ink);padding-top:12px}
+.bar{display:grid;grid-template-columns:130px 1fr 60px;gap:10px;align-items:center;margin:7px 0}
+.bar i{display:block;height:20px;background:var(--slate)}.bar .low{background:var(--red)}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--line)}
+code{overflow-wrap:anywhere;font-size:.92em}.gate{margin-top:14px;color:var(--red);font-weight:600}a{color:var(--slate)}
+@media(max-width:700px){thead{display:none}tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}td{display:block;border:0;padding:3px 0}td::before{content:attr(data-l) ": ";font-weight:600}}
+</style></head><body>
+<header><p>Group 07, Fundamental of Machine Learning. Monday 14 to Thursday 17 December 2026</p>
+<h1>The data is ready, so four days is enough</h1>
+<p>A quick word-based Logistic Regression already scores 96.9% on validation and 92.4% on sources it never saw. The work left is to do it properly, explain it, and build the app.</p>
+<h3>Share of each unseen AI model's text the baseline caught</h3><div id="bars"></div>
+<p>It wrongly flagged 1.2% of human abstracts. Missing almost half of Cohere's text is the most interesting finding so far: explain it in the report.</p></header>
+
+<section class="pale"><h2>Who owns what</h2><div class="grid">
+<div><h3>Tha Bunnaroth</h3><p>Lead, data and evaluation. Owns the dataset, the shared evaluation script, the final test, the generalization test and merging everyone's work.</p></div>
+<div><h3>Ki Arifin</h3><p>Data exploration and report. Owns the EDA notebook, all figures, the written report and its references.</p></div>
+<div><h3>Try Bunheng</h3><p>Features and linear models. Owns TF-IDF, n-grams, the style features, Logistic Regression and Naive Bayes.</p></div>
+<div><h3>Sout Panhavon</h3><p>Random Forest and web app. Owns the third model, the app, and the slides and demo.</p></div>
+</div></section>
+
+<section><h2>Day by day</h2><p>Short check-in at 9:00 and 20:00. Each day has one finish line; if it slips, cut scope the same evening.</p><div id="days"></div></section>
+
+<section class="pale"><h2>Scope</h2><div class="grid">
+<div><h3>Must have</h3><ul><li>Cleaned data and EDA</li><li>TF-IDF and style features</li><li>Three models from the proposal</li><li>Accuracy, precision, recall, F1 and confusion matrices</li><li>Unseen-source test</li><li>App with a confidence score</li><li>Report and slides</li></ul></div>
+<div><h3>Only if Day 3 is on time</h3><ul><li>Words that most influenced a result, shown in the app</li><li>Test on paraphrased text</li><li>Probability calibration</li></ul></div>
+<div><h3>Leave out</h3><ul><li>BERT or other deep learning</li><li>Languages other than English</li><li>Logins, databases and cloud hosting</li><li>PDF upload</li></ul></div>
+</div></section>
+
+<section><h2>Rules that protect the result</h2><ul>
+<li>Tune on <code>val.csv</code> only. Use <code>test.csv</code> and <code>unseen.csv</code> for final scores on Day 3.</li>
+<li>Save every model as one scikit-learn Pipeline that takes raw text, in <code>models/logreg.joblib</code>, <code>nb.joblib</code> and <code>rf.joblib</code>. The app and evaluation then work with any of them.</li>
+<li>Run <code>clean()</code> from <code>src/get_data.py</code> on any text before predicting.</li>
+<li>Naive Bayes uses TF-IDF only, because it cannot take negative scaled values.</li>
+<li>Everyone must be able to explain the whole project, not only their part.</li></ul></section>
+
+<section class="pale"><h2>What to say about the data</h2>
+<p>Main set: 5,469 paper titles, each with one real abstract and one ChatGPT abstract (10,938 texts). Split by title, 70/15/15, so a topic never appears in two splits. Unseen set: 844 RAID abstracts from humans and five AI models.</p>
+<p>The raw data had a trap. LaTeX math appeared in 36% of human texts but only 6% of AI texts, and special characters appeared only in AI texts. A model could win by spotting formatting. We removed texts with LaTeX or links and converted the rest to plain characters.</p>
+<h3>Limits to state honestly</h3><ul><li>Training covers research abstracts by one AI model, so student essays may score worse.</li><li>Math-heavy papers are under-represented after cleaning.</li><li>Texts under 50 words were excluded, so the app should warn on short input.</li><li>A result is an estimate, never proof that a student cheated.</li></ul></section>
+
+<section><h2>Confirm today</h2><ul>
+<li>The proposal lists Sorn Leang as the fourth member, but this plan uses Sout Panhavon. Make sure the lecturer knows about the change.</li>
+<li>The exact deadline, and whether a report, slides and live demo are all required.</li>
+<li>The course's rules on using AI tools, and whether you must disclose them.</li></ul>
+<p>Sources: <a href="https://huggingface.co/datasets/NicolaiSivesind/ChatGPT-Research-Abstracts">ChatGPT-Research-Abstracts</a> and <a href="https://huggingface.co/datasets/liamdugan/raid">RAID</a>. Add the first to the proposal's reference list.</p></section>
+<script>{
+const B=[['Llama',100],['ChatGPT',97],['GPT-4',97],['Mistral',90],['Cohere',55.1]];
+document.getElementById('bars').innerHTML=B.map(([n,v])=>`<div class="bar"><span>${n}</span><i class="${v<60?'low':''}" style="width:${v}%"></i><b>${v}%</b></div>`).join('');
+const D=[
+['Monday 14: data and first models','Everyone can run the project, and Logistic Regression beats 90% on validation.',[
+['Bunnaroth','Create the GitHub repo and share it. Read get_data.py until you can explain it. Write src/evaluate.py: metrics and a confusion matrix for any saved model.','Repo by noon'],
+['Arifin','EDA notebook: class balance, text length, top words, sentence length. Draft the problem, objectives and literature sections from the proposal.','First 4 charts'],
+['Bunheng','Word TF-IDF with Logistic Regression and Naive Bayes, trained on train.csv and scored on val.csv.','logreg.joblib'],
+['Panhavon','Flask page with a text box, button and result area. Use a fake result until logreg.joblib arrives.','Page opens locally']]],
+['Tuesday 15: features and tuning','All three models are saved and compared on validation.',[
+['Bunnaroth','Run evaluate.py on every model and build the validation comparison table. Review code and merge.','Comparison table'],
+['Arifin','Finish EDA: vocabulary diversity and punctuation by class. Write the dataset, preprocessing and EDA sections.','EDA finished'],
+['Bunheng','src/features.py: sentence length, word length, vocabulary diversity, punctuation. Try character n-grams. Tune both models.','features.py by noon'],
+['Panhavon','Random Forest on TF-IDF (about 5,000 terms) plus the style features. Connect the app to logreg.joblib.','rf.joblib']]],
+['Wednesday 16: final results and app','Results are frozen at 18:00. No model changes after that.',[
+['Bunnaroth','Run the final test and unseen-source test. Break results down by AI model. Pick the best model.','Final results by 15:00'],
+['Arifin','Results and discussion sections, with final tables and figures.','Full report draft'],
+['Bunheng','Find the strongest words and features. Study 10 wrong predictions and explain why they failed. Write the models section.','Error analysis'],
+['Panhavon','Put the best model in the app. Add the confidence score, short-text warning and disclaimer. Start the slides.','Working app']]],
+['Thursday 17: finish and submit','Submit at least 3 hours before the deadline.',[
+['Bunnaroth','Run everything from a fresh clone using only the README. Submit.','Clean run'],
+['Arifin','Proofread, check citations and export the report to PDF.','Final PDF'],
+['Bunheng','Check every number in the report and slides against the results. Prepare likely questions.','Q&A sheet'],
+['Panhavon','Finish slides and record a backup demo video. Lead two rehearsals with everyone.','Slides and video']]]];
+document.getElementById('days').innerHTML=D.map(([t,g,r])=>`<h3 style="margin-top:30px">${t}</h3><table><thead><tr><th style="width:14%">Who</th><th>Task</th><th style="width:22%">Hand over</th></tr></thead><tbody>${r.map(x=>`<tr><td data-l="Who"><b>${x[0]}</b></td><td data-l="Task">${x[1]}</td><td data-l="Hand over">${x[2]}</td></tr>`).join('')}</tbody></table><p class="gate">Finish line: ${g}</p>`).join('');
+}</script></body></html>

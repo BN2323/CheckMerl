@@ -1,0 +1,21 @@
+{
+  "dummy": {},
+  "logreg": {
+    "clf__C": "100",
+    "feats__words__ngram_range": "(1, 2)"
+  },
+  "logreg_words_only": {
+    "clf__C": "10"
+  },
+  "logreg_style_only": {
+    "clf__C": "0.1"
+  },
+  "naive_bayes": {
+    "clf__alpha": "0.1"
+  },
+  "random_forest": {
+    "clf__max_features": "sqrt",
+    "clf__min_samples_leaf": "1"
+  },
+  "mlp": {}
+}

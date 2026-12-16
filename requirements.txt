@@ -1,0 +1,16 @@
+pandas
+numpy
+scikit-learn==1.9.1
+matplotlib
+seaborn
+joblib
+flask
+jupyter
+fastapi
+uvicorn[standard]
+python-multipart
+python-docx
+pdfplumber
+pytest
+httpx
+fpdf2

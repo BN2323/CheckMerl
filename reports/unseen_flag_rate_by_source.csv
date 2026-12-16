@@ -1,0 +1,8 @@
+,chatgpt,cohere-chat,gpt4,human,llama-chat,mistral-chat
+dummy,0.0,0.0,0.0,0.0,0.0,0.0
+logreg,1.0,0.602,0.97,0.017,0.9,0.88
+logreg_style_only,0.95,0.49,0.81,0.243,0.74,0.64
+logreg_words_only,0.99,0.561,0.97,0.014,1.0,0.93
+mlp,0.99,0.561,0.97,0.012,1.0,0.96
+naive_bayes,1.0,0.745,1.0,0.075,1.0,0.99
+random_forest,1.0,0.622,0.98,0.052,0.99,0.93

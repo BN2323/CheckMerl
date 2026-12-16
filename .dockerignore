@@ -1,0 +1,11 @@
+data/
+models/*
+!models/v2_logreg.joblib
+notebooks/
+reports/*
+!reports/v2_results.csv
+frontend/node_modules/
+frontend/dist/
+**/__pycache__/
+.git/
+*.md

@@ -1,0 +1,5 @@
+{
+  "model": "v2_logreg",
+  "strict_threshold": 0.5976798079047024,
+  "reason": "Experiment 2: trained on abstracts + essays; best validation accuracy (98.1%, abstracts val + essays val). Strict threshold flags <=1% of human validation texts."
+}

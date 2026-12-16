@@ -1,0 +1,11 @@
+# Render Blueprint: New > Blueprint > pick this repository.
+services:
+  - type: web
+    name: checkmerl-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: ALLOWED_ORIGINS
+        sync: false   # set in the Render dashboard to your frontend URL, e.g. https://checkmerl.vercel.app

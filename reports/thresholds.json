@@ -1,0 +1,11 @@
+{
+  "chosen_model": "logreg",
+  "strict": {
+    "logreg": 0.6896209202674697,
+    "logreg_style_only": 0.9592810082496541,
+    "logreg_words_only": 0.6181179523319923,
+    "mlp": 0.6202538666978915,
+    "naive_bayes": 0.8827024940065397,
+    "random_forest": 0.5954000009999996
+  }
+}

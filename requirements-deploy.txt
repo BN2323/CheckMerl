@@ -1,0 +1,12 @@
+# Exact versions for the hosted app. The saved model must be loaded with the same
+# scikit-learn (and numpy) version it was trained with.
+scikit-learn==1.9.1
+numpy==2.5.3
+scipy==1.18.1
+pandas==3.0.6
+joblib==1.6.0
+fastapi==0.168.1
+uvicorn[standard]==0.57.0
+python-multipart==0.0.34
+python-docx==1.2.0
+pdfplumber==0.11.10
