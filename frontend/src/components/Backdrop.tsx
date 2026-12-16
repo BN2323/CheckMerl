@@ -11,7 +11,7 @@ const WORDS = [...AI.map((w) => ({ w, ai: true })), ...HUMAN.map((w) => ({ w, ai
   ...o,
   // Side margins only, so words never cross the headline or the text box on wide screens.
   left: i % 2 ? 1 + rand(i) * 14 : 81 + rand(i) * 13,
-  size: 0.9 + rand(i + 50) * 1.6,          // rem
+  size: 1.1 + rand(i + 50) * 1.9,          // rem
   dur: 34 + rand(i + 100) * 30,           // seconds for one trip up the screen
   delay: -rand(i + 150) * 64,             // start mid-trip so words are spread out
   sway: (rand(i + 200) - 0.5) * 4,       // vw sideways drift
