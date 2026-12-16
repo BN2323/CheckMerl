@@ -366,6 +366,10 @@ Status tags: [agreed] = discussed and confirmed; [finding] = measured; [to check
   scrolling; .docx upload works; .exe rejected with a clear message; short-text warning; draft kept
   after reload; Ctrl+Enter runs the check. A fully ChatGPT .docx essay was marked 65%: the share
   underestimates, consistent with the measurement.
+- [agreed] Background (user's request): the detector's own vocabulary floats up the side margins
+  (AI-leaning words like "delve", "our findings"; human-leaning like "because", "only"). While a
+  text is analysed the words speed up 7x and the AI-leaning ones get highlighted, showing what the
+  model looks for. Dark mode switch added; nav item renamed "Detector".
 - [agreed] Hosting (user's choice): backend API on Render (Docker, backend-only image, render.yaml,
   health check /api/health), frontend hosted separately (Vercel recommended) with VITE_API_URL
   pointing at Render. CORS limited to the frontend address via ALLOWED_ORIGINS. Pinned versions in

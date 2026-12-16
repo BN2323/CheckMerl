@@ -1,3 +1,4 @@
+import { Backdrop } from './components/Backdrop'
 import { useEffect, useState } from 'react'
 import { analyzeFile, analyzeText, type Analysis } from './api'
 import Composer from './components/Composer'
@@ -72,7 +73,7 @@ export default function App() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <div className="drift" aria-hidden><i /><i /><i /></div>
+      <Backdrop busy={busy} />
       <header className="sticky top-0 z-10 border-b border-ink/10 bg-desk/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-4 sm:gap-6 sm:px-6">
           <a href="#" onClick={() => setResult(null)} className="flex items-center gap-2.5 text-lg font-semibold tracking-tight">
