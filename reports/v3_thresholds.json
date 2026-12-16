@@ -1,0 +1,22 @@
+{
+  "params": {
+    "logreg": {
+      "clf__C": "100",
+      "feats__words__ngram_range": "(1, 2)"
+    },
+    "logreg_words_only": {
+      "clf__C": "100"
+    },
+    "naive_bayes": {
+      "clf__alpha": "0.01"
+    }
+  },
+  "strict": {
+    "v2_logreg": 0.5846411538929479,
+    "v2_logreg_words_only": 0.5590129552715184,
+    "v2_naive_bayes": 0.8142030357457525,
+    "v3_logreg": 0.7494495804431507,
+    "v3_logreg_words_only": 0.6705831601668875,
+    "v3_naive_bayes": 0.8253542157254783
+  }
+}
