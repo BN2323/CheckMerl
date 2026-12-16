@@ -435,6 +435,8 @@ sets; 78-92 human texts kept after the LaTeX filter). App model v2_logreg, thres
 - [agreed] Hosting: backend Render (Docker, free, sleeps after 15 min idle: open the site early before a
   demo), website Vercel (root directory frontend, VITE_API_URL=https://checkmerl.onrender.com).
   Repo github.com/BN2323/CheckMerl (private). Project folder renamed to CheckMerl.
+- [finding] CORS locked (ALLOWED_ORIGINS=https://check-merl.vercel.app): the site still works; another
+  origin gets HTTP 400. Render auto-deploys every push to main (each build under 1 minute).
 
 ## 6b5. Experiment 3: more AI models + humanizer-style attacks (v3) - NOT adopted
 - [agreed] Goal: fix the measured weaknesses (other AI models, paraphrasing) with more varied data.
