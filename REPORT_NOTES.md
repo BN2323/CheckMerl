@@ -478,6 +478,55 @@ sets; 78-92 human texts kept after the LaTeX filter). App model v2_logreg, thres
 - Files: src/get_raid_v3.py, src/train_v3.py, data/processed/raid3_*.csv, models/v3_*.joblib,
   reports/v3_results.csv, reports/v3_thresholds.json, reports/log_train_v3.txt.
 
+## 6b6. Experiment 4: 2025-26 AI models (v4) - NOT adopted; key conclusion of the project
+- [finding] The user's two essays from the current ChatGPT scored 65% and 38% (true: 100%). Sections were
+  pushed towards "human" by "rich vocabulary" and plain words ("people", "many", "some"): newer models
+  write plainer and more varied than 2023 ChatGPT. Not tuned on these two essays (overfitting).
+- [caution] "ChatGPT says it is 100% AI" is not evidence: LLMs cannot reliably detect AI text (OpenAI
+  withdrew its own classifier in 2023 for low accuracy). Judge by known origin.
+- [agreed] Option C: search for newer public data; safety as v3 (branch experiment-4, app stays v2).
+- Data search (Hugging Face): most results unusable (no per-row source, tiny, or code). Chosen:
+  * coai/ai-text-detection-training (no licence stated: cited, not redistributed): arXiv abstracts each
+    followed by an AI REWRITE by Claude Haiku 4.5, Gemini 3 Flash, GPT-5-nano, gpt-oss-120b.
+    31,230 train + 5,511 test pairs; rows strictly alternate human/AI -> pair id = row // 2.
+  * VeriGuard essays_2026 (CC-BY-SA-4.0): 56 AI texts from 2026 models (GPT-4.1, Claude Opus 5, Claude
+    Haiku 4.5, Qwen 3.8, gpt-oss) used as a test only; its human texts are another genre (Victorian
+    novels, biomedical methods, old Wikipedia) which its authors warn inflates scores.
+- [finding] Shortcuts in coai, removed BEFORE training (src/get_coai_v4.py):
+  U+2011 non-breaking hyphen in 23.9% of AI vs 0.0% human (our ASCII cleaning would glue words) ->
+  mapped to "-"; leaked prompt text at the start of gpt-oss outputs ("hrase.This paper", ".This",
+  "rewritten abstract", 9% of gpt-oss) and markdown -> whole pair dropped; gpt-oss-20b (10 rows, all
+  broken) dropped; same tidy(); 17 pairs overlapping our val/test abstracts dropped.
+- [finding] My first leak filter had a bug (case-insensitive "[a-z]" matched every text, dropping 97%);
+  caught by the post-cleaning check, fixed. Residual check after cleaning: no class-only giveaways;
+  remaining differences are real style (AI opens with "Contemporary", "Numerous", "Within"; avoids " - ").
+- Split: coai4_train 5,000 pairs, val 750 pairs (from coai train file), test 1,000 pairs (coai test file).
+- Training 19,051 texts (v2 data + coai4_train). Same models, features, tuning; same pre-set rule as v3.
+
+| Measure (logreg) | v2 | v3 | v4 |
+|---|---|---|---|
+| VAL combined accuracy | 82.7% | 80.4% | 95.5% |
+| VAL humans flagged | 3.1% | 3.6% | 3.6% (fails rule 2) |
+| VAL abstracts / essays | 98.0 / 99.0% | 97.7 / 97.0% | 96.0 / 98.3% (abstracts fails rule 3) |
+| TEST abstracts / essays accuracy | 97.9 / 98.7% | 98.4 / 99.0% | 96.9 / 98.7% |
+| TEST Claude Haiku 4.5 / Gemini 3 Flash caught | 38.7 / 57.7% | 23.4 / 40.8% | 100 / 100% |
+| TEST gpt-oss-120b / GPT-5-nano caught | 13.3 / 12.8% | 8.7 / 10.4% | 95.9 / 79.2% |
+| TEST coai humans flagged | 4.2% | 4.4% | 1.9% |
+| TEST VeriGuard 2026 AI caught (56 texts) | 7.1% | 3.6% | 67.9% |
+| TEST RAID paraphrased AI caught | 60.6% | 86.5% | 30.1% |
+| TEST Claude essays caught | 25.3% | 16.7% | 20.7% |
+| User essay 1 / essay 2 (AI share; examples only) | 65 / 38% | 31 / 0% | 65 / 0% |
+- DECISION (pre-set rule): keep v2_logreg (best v4 variant failed rules 2 and 3).
+- [KEY CONCLUSION] (1) Data fixes what it contains: v4 learned 2025-26 models almost perfectly, but only
+  for the text type it saw (rewritten abstracts); on essays written from a prompt it did not help.
+  (2) Each fix costs elsewhere: v3 learned paraphrasing, v4 learned new models but lost paraphrasing
+  (61% -> 30%). A linear bag-of-words model learns each dataset's words, not a general notion of
+  "AI-written". (3) So the limit is the model family as well as the data: covering all models, genres
+  and humanizers likely needs a transformer detector trained on essays from current models (future work).
+- Files: src/get_coai_v4.py, src/train_v4.py, data/processed/coai4_*.csv, veriguard_test.csv,
+  models/v4_*.joblib, reports/v4_results.csv, v4_thresholds.json, log_train_v4.txt. pyarrow added to
+  requirements.txt (reads coai's Parquet files). Raw coai/VeriGuard files stay in data/raw (gitignored).
+
 ## 6c. Mapping to course lectures (from the exam folder; useful as a table in the report)
 - Data Preprocessing: missing values, outliers (IQR), duplicates, scaling -> section 3.
   "Low variation" filtering -> min_df=3 removes words in fewer than 3 texts (same idea).
