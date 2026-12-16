@@ -58,15 +58,16 @@ body { background: var(--color-desk); color: var(--color-ink); font-family: var(
 
 .count { font-variant-numeric: tabular-nums; }
 
-/* Background: the model's own words float up the page; faster while a text is analysed. */
+/* Background: only while a text is analysed, the model's own words rush up the margins and the
+   AI-leaning ones get highlighted. Hidden when idle so the page stays calm. */
 .floaters { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
 .floaters span { position: absolute; top: 100%; white-space: nowrap; font-family: var(--font-serif); font-style: italic;
-  color: var(--color-ink); opacity: .2; padding: 0 .2em; border-radius: 2px;
-  animation: float-up linear infinite; transition: opacity .6s, background-color .6s, color .6s; }
+  color: var(--color-ink); opacity: 0; padding: 0 .2em; border-radius: 2px;
+  animation: float-up linear infinite; transition: opacity .35s, background-color .35s, color .35s; }
 .floaters.is-busy span { opacity: .3; }
-.floaters.is-busy span.ai { background: var(--color-marker); color: var(--on-marker); opacity: .75; }
-html.dark .floaters span { opacity: .22; }
-html.dark .floaters.is-busy span.ai { opacity: .6; }
+.floaters.is-busy span.ai { background: var(--color-marker); color: var(--on-marker); opacity: .8; }
+html.dark .floaters.is-busy span { opacity: .3; }
+html.dark .floaters.is-busy span.ai { opacity: .65; }
 @keyframes float-up { from { transform: translate(0, 0); } to { transform: translate(var(--sway), calc(-100vh - 4rem)); } }
 
 @media (prefers-reduced-motion: reduce) {
