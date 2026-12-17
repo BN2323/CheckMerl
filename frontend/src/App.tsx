@@ -42,7 +42,7 @@ function ThemeSwitch({ theme, toggle }: { theme: Theme; toggle: () => void }) {
 }
 
 // Keep the scanner visible long enough to read as feedback (analysis itself takes ~0.2 s).
-const atLeast = <T,>(p: Promise<T>, ms = 900) => Promise.all([p, new Promise((r) => setTimeout(r, ms))]).then(([v]) => v)
+const atLeast = <T,>(p: Promise<T>, ms = 400) => Promise.all([p, new Promise((r) => setTimeout(r, ms))]).then(([v]) => v)
 
 export default function App() {
   const hash = useHash()

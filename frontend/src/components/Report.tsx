@@ -1,6 +1,7 @@
 import type { Analysis, Segment } from '../api'
 
 const pct = (x: number) => Math.round(x * 100)
+// Reveal timing: the whole cascade ends within about 1.4 s, however long the text.
 // Highlighter strength follows the probability: faint at 0.5, full at 1.0.
 const markerAlpha = (p: number) => (p < 0.5 ? (p >= 0.3 ? 0.18 : 0) : 0.35 + 0.65 * ((p - 0.5) / 0.5))
 
@@ -89,11 +90,11 @@ export default function Report({ a, onEdit, onNew }: { a: Analysis; onEdit: () =
           {a.segments.map((s, i) => (
             <section key={i} id={`seg-${i}`}
               className="rise grid gap-x-8 gap-y-2 border-b border-rule py-5 first:pt-0 last:border-0 last:pb-0 md:grid-cols-[minmax(0,1fr)_11rem]"
-              style={{ '--delay': `${150 + i * 90}ms` } as React.CSSProperties}>
+              style={{ '--delay': `${100 + i * Math.min(60, 300 / a.segments.length)}ms` } as React.CSSProperties}>
               <p className="font-serif text-[1.13rem] leading-[1.8]">
                 <span className={markerAlpha(s.prob_ai) > 0 ? 'marker' : ''}
-                  style={{ '--hl': `rgb(242 229 48 / ${markerAlpha(s.prob_ai)})`, color: markerAlpha(s.prob_ai) >= 0.45 ? 'var(--on-marker)' : undefined, '--delay': `${450 + i * 320}ms`,
-                           '--dur': `${Math.min(500 + s.words * 4, 1600)}ms` } as React.CSSProperties}>
+                  style={{ '--hl': `rgb(242 229 48 / ${markerAlpha(s.prob_ai)})`, color: markerAlpha(s.prob_ai) >= 0.45 ? 'var(--on-marker)' : undefined, '--delay': `${200 + i * Math.min(120, 500 / a.segments.length)}ms`,
+                           '--dur': `${Math.min(350 + s.words * 1.5, 650)}ms` } as React.CSSProperties}>
                   {s.text}
                 </span>
               </p>
