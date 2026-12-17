@@ -1,0 +1,4 @@
+source,n,flagged_as_ai_%,flagged_strict_%,median_prob_ai
+ai,1911,70.5,67.0,0.879
+human,1837,13.1,10.9,0.008
+quilbot,1882,31.8,27.5,0.179

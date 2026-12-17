@@ -536,6 +536,11 @@ sets; 78-92 human texts kept after the LaTeX filter). App model v2_logreg, thres
 - Datasets the user suggested, assessed: HC3 (2022 ChatGPT) and artem9k ai-text-detection-pile (GPT-2/3) too old; Kaggle DAIGT v2 (student essays, many 2023-24 models) best of those, future work; RAID already used (v3).
 - Mendeley Data search: "Human-Written, AI-Generated, and QuillBot-Paraphrased Academic Writing" (j63md7vwm7 v2, 2025, CC BY 4.0, 5,844 abstracts: human / ChatGPT rewrite / QuillBot, 1,948 each) and AIGTxt (y9bj7734vf, 10,821 human / ChatGPT / mixed scientific texts). Both use ChatGPT rewrites of human abstracts. Automated download blocked by Cloudflare.
 
+- Mendeley test-only result (`src/test_mendeley.py` -> `reports/mendeley_test.csv`, v2, no retraining; user downloaded the file by hand). After our cleaning: 1,837 human / 1,911 ChatGPT / 1,882 QuillBot; 0 overlap with our train/val. At p >= 0.5: ChatGPT rewrites caught 70.5% (strict 67.0%, median p 0.879); humans flagged 13.1% (strict 10.9%, median p 0.008); QuillBot flagged 31.8%.
+- Compared with our own abstracts test (97.9% accuracy, 2% humans flagged): a clear drop on a new source (domain shift: engineering/robotics journals, ChatGPT asked to *rewrite* rather than write).
+- The most-flagged "human" texts read like AI ("comprehensive overview", "delves into", "seamless fusion of mechatronics and robotics"): some "human" labels may be wrong (the dataset says abstracts were published before 2022, which we cannot verify). Part of the 13% may be label noise, so it is an upper bound; we report it as is. Short human texts were flagged more (16.4% at 50-150 words vs 9.2% at 250+).
+- QuillBot: paraphrased human text is flagged 31.8%: paraphrasing tools make human text look more AI-like to our model; a teacher should not treat a flag as proof.
+
 ## 6c. Mapping to course lectures (from the exam folder; useful as a table in the report)
 - Data Preprocessing: missing values, outliers (IQR), duplicates, scaling -> section 3.
   "Low variation" filtering -> min_df=3 removes words in fewer than 3 texts (same idea).
