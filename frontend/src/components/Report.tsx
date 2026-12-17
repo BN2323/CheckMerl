@@ -5,10 +5,15 @@ const pct = (x: number) => Math.round(x * 100)
 const markerAlpha = (p: number) => (p < 0.5 ? (p >= 0.3 ? 0.18 : 0) : 0.35 + 0.65 * ((p - 0.5) / 0.5))
 
 function headline(a: Analysis) {
+  // One section: the share can only be 0% or 100%, so show how sure the model is instead.
+  if (a.segments.length === 1) {
+    const p = pct(a.segments[0].prob_ai)
+    return { big: `${p}%`, line: 'chance this text is AI-written.', tone: p >= 50 ? 'ai' as const : 'human' as const }
+  }
   const share = pct(a.ai_share)
-  if (share === 0) return { big: '0%', line: 'of this text looks AI-written.', tone: 'human' as const }
-  if (share === 100) return { big: '100%', line: 'of this text looks AI-written.', tone: 'ai' as const }
-  return { big: `${share}%`, line: 'of this text looks AI-written. The rest reads as human.', tone: share >= 50 ? 'ai' as const : 'mixed' as const }
+  if (share === 0) return { big: '0%', line: 'of this text is likely AI-written.', tone: 'human' as const }
+  if (share === 100) return { big: '100%', line: 'of this text is likely AI-written.', tone: 'ai' as const }
+  return { big: `${share}%`, line: 'of this text is likely AI-written. The rest reads as human.', tone: share >= 50 ? 'ai' as const : 'mixed' as const }
 }
 
 function Verdict({ a }: { a: Analysis }) {
@@ -51,7 +56,7 @@ function Margin({ s }: { s: Segment }) {
     <aside className="text-sm text-muted">
       <p className={`font-hand text-[1.75rem] leading-none ${ai ? 'text-ink' : s.band === 'uncertain' ? 'text-ink/70' : 'text-human'}`}
         style={{ transform: `rotate(${ai ? -3 : 2}deg)` }}>
-        {ai ? `${pct(s.prob_ai)}% AI` : s.band === 'uncertain' ? `${pct(s.prob_ai)}%, unsure` : '✓ human'}
+        {ai ? 'Likely AI' : s.band === 'uncertain' ? 'Unsure' : '✓ Human'}
       </p>
       {reasons.length > 0 && (
         <p className="mt-2 leading-snug">
@@ -67,7 +72,7 @@ function Minibar({ segs }: { segs: Segment[] }) {
   return (
     <nav aria-label="Where the marked sections are" className="sticky top-24 hidden h-[calc(100vh-8rem)] max-h-[36rem] w-3 flex-col gap-[3px] lg:flex">
       {segs.map((s, i) => (
-        <a key={i} href={`#seg-${i}`} title={`Section ${i + 1}: ${pct(s.prob_ai)}% AI`}
+        <a key={i} href={`#seg-${i}`} title={`Section ${i + 1}: ${pct(s.prob_ai)}% chance AI`}
           className="block min-h-2 w-full rounded-[2px] ring-ink/40 hover:ring-2"
           style={{ flexGrow: s.words / total, background: s.prob_ai >= 0.3 ? `rgb(242 229 48 / ${Math.max(markerAlpha(s.prob_ai), .3)})`  : 'var(--bar-idle)' }} />
       ))}
@@ -108,7 +113,8 @@ export default function Report({ a, onEdit, onNew }: { a: Analysis; onEdit: () =
           <li>The text is split into sections of at least 120 words; each is scored on its own. Shorter sections were too unreliable in our tests.</li>
           <li>The highlighter gets stronger as the model becomes more confident a section is AI-written. Faint marks mean "unsure".</li>
           <li>The whole text on its own scores {pct(a.prob_ai)}%{a.above_strict_threshold ? ', above our strict threshold (which marked under 1% of human texts in testing)' : ''}. This can differ from the big number: in a mostly human document, the human parts dominate the whole-text score.</li>
-          <li>The big number is the share of words in sections scored 50% or more. In tests on mixed documents it was within 20 points of the truth 72% of the time, and tended to underestimate.</li>
+          <li>Section scores: {a.segments.map((s) => `${pct(s.prob_ai)}%`).join(', ')} chance of AI. A section is marked "Likely AI" at 50% or more.</li>
+          <li>{a.segments.length === 1 ? 'This text is one section, so the big number is that section\'s score. For longer texts it' : 'The big number'} is the share of words in sections scored 50% or more. In tests on mixed documents it was within 20 points of the truth 72% of the time, and tended to underestimate.</li>
           <li>The margin lists the strongest signals: words and writing habits the model learned from 9,000 labelled texts.</li>
         </ul>
       </details>

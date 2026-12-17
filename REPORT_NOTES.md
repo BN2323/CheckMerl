@@ -527,6 +527,15 @@ sets; 78-92 human texts kept after the LaTeX filter). App model v2_logreg, thres
   models/v4_*.joblib, reports/v4_results.csv, v4_thresholds.json, log_train_v4.txt. pyarrow added to
   requirements.txt (reads coai's Parquet files). Raw coai/VeriGuard files stay in data/raw (gitignored).
 
+## 6b7. Display change after user testing (17 Dec)
+
+- Problem found by the user: the site showed two numbers that looked contradictory: big "100%" and margin "65% AI" on a 38-word text. Cause: the big number is the share of words in sections with p >= 0.5 (`detector.py:126,133`); the margin was the section's probability from `predict_proba` (`detector.py:122`). With one section the share can only be 0% or 100%.
+- Fix (`frontend/src/components/Report.tsx`): ZeroGPT-style, one number on screen. One-section texts show the section probability ("99% chance this text is AI-written"); longer texts show the share ("25% of this text is likely AI-written"). Margin notes now use words: "Likely AI" / "Unsure" / "Human". The per-section probabilities moved to the "How to read this" panel.
+- Why we still mark sections of >= 120 words, not single sentences like ZeroGPT: our linear bag-of-words model is unreliable on short pieces (CHUNK_MIN_WORDS tuned on validation essays).
+- User's further tests: a 91-word internship text (including the prompt line "Give me an information for internship") scored 0% by us, 100% by ZeroGPT: the known newer-ChatGPT weakness plus a short text with a human prompt mixed in.
+- Datasets the user suggested, assessed: HC3 (2022 ChatGPT) and artem9k ai-text-detection-pile (GPT-2/3) too old; Kaggle DAIGT v2 (student essays, many 2023-24 models) best of those, future work; RAID already used (v3).
+- Mendeley Data search: "Human-Written, AI-Generated, and QuillBot-Paraphrased Academic Writing" (j63md7vwm7 v2, 2025, CC BY 4.0, 5,844 abstracts: human / ChatGPT rewrite / QuillBot, 1,948 each) and AIGTxt (y9bj7734vf, 10,821 human / ChatGPT / mixed scientific texts). Both use ChatGPT rewrites of human abstracts. Automated download blocked by Cloudflare.
+
 ## 6c. Mapping to course lectures (from the exam folder; useful as a table in the report)
 - Data Preprocessing: missing values, outliers (IQR), duplicates, scaling -> section 3.
   "Low variation" filtering -> min_df=3 removes words in fewer than 3 texts (same idea).
